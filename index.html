@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>فعالية - بطاقة</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#06b6d4;
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.04);
+      --radius:16px;
+      --maxw:980px;
+      --gap:18px;
+      --shadow: 0 8px 30px rgba(2,6,23,0.7);
+      font-family: "Segoe UI", Tahoma, system-ui, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      background:
+        radial-gradient(1000px 400px at 10% 10%, rgba(6,182,212,0.06), transparent 12%),
+        linear-gradient(180deg, #071028 0%, #081424 60%);
+      color:#e6eef6;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:var(--maxw);
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:var(--gap);
+      align-items:start;
+    }
+
+    /* card */
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px;
+      border:1px solid rgba(255,255,255,0.03);
+      display:flex;
+      gap:20px;
+      align-items:flex-start;
+      overflow:hidden;
+    }
+
+    /* left - main info */
+    .info{
+      flex:1;
+    }
+    .event-badge{
+      display:inline-flex;
+      gap:12px;
+      align-items:center;
+      background:var(--glass);
+      padding:8px 12px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:14px;
+      width:max-content;
+    }
+    .title{
+      font-size:24px;
+      font-weight:700;
+      margin:4px 0 10px;
+    }
+    .desc{
+      color:var(--muted);
+      line-height:1.6;
+      margin-bottom:18px;
+    }
+
+    .meta{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .meta .item{
+      background:rgba(255,255,255,0.02);
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.02);
+      min-width:140px;
+    }
+    .meta .label{
+      font-size:12px;
+      color:var(--muted);
+      display:block;
+    }
+    .meta .value{
+      font-weight:600;
+      margin-top:6px;
+    }
+
+    /* right - side panel */
+    .aside{
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      border-radius:12px;
+      padding:18px;
+      min-width:260px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .price{
+      font-size:18px;
+      font-weight:700;
+      color:var(--accent);
+      margin-bottom:10px;
+      text-align:center;
+    }
+    .spots{
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:14px;
+    }
+    /* RSVP button (checkbox hack) */
+    .rsvp-wrap{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+    }
+
+    .rsvp-btn{
+      appearance:none;
+      -webkit-appearance:none;
+      border:0;
+      padding:12px 18px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:700;
+      background:linear-gradient(90deg,var(--accent), #7dd3fc);
+      color:#042028;
+      box-shadow: 0 6px 18px rgba(6,182,212,0.12);
+      transition:transform .16s ease, box-shadow .16s ease;
+    }
+    .rsvp-btn:active{ transform:translateY(1px) }
+    .share-btn{
+      background:transparent;
+      color:var(--muted);
+      border:1px dashed rgba(255,255,255,0.03);
+      padding:10px 14px;
+      border-radius:10px;
+    }
+
+    /* small footer */
+    .host{
+      margin-top:14px;
+      font-size:13px;
+      color:var(--muted);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* decorative image area */
+    .hero{
+      flex-basis:260px;
+      min-width:220px;
+      height:180px;
+      border-radius:12px;
+      background:
+        linear-gradient(180deg, rgba(6,182,212,0.12), rgba(96,165,250,0.06)),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360"><rect width="100%" height="100%" fill="%23020b16"/><g fill="%2306b6d4" opacity="0.06"><circle cx="100" cy="90" r="80"/><circle cx="300" cy="220" r="120"/><circle cx="500" cy="60" r="60"/></g></svg>') center/cover no-repeat;
+      display:flex;
+      align-items:flex-end;
+      padding:14px;
+      color:#00171f;
+      font-weight:800;
+      letter-spacing:0.6px;
+    }
+
+    /* checkbox modal */
+    #modal-toggle{ display:none }
+    .modal{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      background:rgba(2,6,23,0.6);
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .18s ease;
+      z-index:60;
+    }
+    #modal-toggle:checked + .modal{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .modal-card{
+      width:100%;
+      max-width:520px;
+      background:linear-gradient(180deg,#071a25 0%, #06202a 100%);
+      border-radius:14px;
+      padding:20px;
+      box-shadow:0 20px 60px rgba(2,6,23,0.7);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .modal-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .modal-head h3{ margin:0; font-size:18px }
+    .close-btn{
+      appearance:none;
+      background:transparent;
+      border:0;
+      color:var(--muted);
+      font-weight:700;
+      cursor:pointer;
+      font-size:15px;
+    }
+
+    .form-row{
+      display:flex;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .form-row input,
+    .form-row textarea{
+      flex:1;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.03);
+      background:transparent;
+      color:inherit;
+      outline:none;
+    }
+    .form-row textarea{ min-height:90px; resize:vertical }
+
+    .submit{
+      display:block;
+      width:100%;
+      padding:12px;
+      border-radius:10px;
+      border:0;
+      font-weight:800;
+      background:linear-gradient(90deg,var(--accent), #60a5fa);
+      color:#00171f;
+      cursor:pointer;
+    }
+
+    /* small responsive */
+    @media (max-width:860px){
+      .wrap{ grid-template-columns:1fr; }
+      .hero{ order:-1; width:100%; height:160px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <div class="card" role="article" aria-labelledby="ev-title">
+      <div class="info">
+        <div class="event-badge">ورشة عمليّة • مجاني للمسجّلين</div>
+
+        <h1 id="ev-title" class="title">ورشة "تطبيقات الكيمياء في الصناعة"</h1>
+
+        <p class="desc">
+          ورشة مركزة لطلاب الكيمياء التطبيقية عن التطبيقات الصناعية، تحليل حالات عملية، وزيارات ميدانية. المحاضرين من سوق العمل وسيتم توزيع شهادات حضور.
+        </p>
+
+        <div class="meta" aria-hidden="false">
+          <div class="item">
+            <span class="label">التاريخ</span>
+            <span class="value">السبت 18 أكتوبر 2025 • 10:00 صباحًا</span>
+          </div>
+          <div class="item">
+            <span class="label">المكان</span>
+            <span class="value">قاعة المؤتمرات - جامعة حائل</span>
+          </div>
+          <div class="item">
+            <span class="label">المدّة</span>
+            <span class="value">4 ساعات</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span style="background:rgba(255,255,255,0.02); padding:8px 12px; border-radius:10px; font-weight:700;">مستوى: متوسّط</span>
+          <span style="color:var(--muted); font-size:13px;">العدد المحدود: 60 مقعد</span>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px; width:360px;">
+        <div class="hero" aria-hidden="true">
+          <div style="background:linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6)); padding:8px 12px; border-radius:10px;">فعاليات 2025</div>
+        </div>
+
+        <aside class="aside" aria-labelledby="side-title">
+          <div id="side-title" class="price">الدخول: مجاني</div>
+          <div class="spots">متبقي 23 مقعد • الأماكن تمتلئ بسرعة</div>
+
+          <div class="rsvp-wrap" style="margin-bottom:12px;">
+            <!-- checkbox toggle opens modal -->
+            <input id="modal-toggle" type="checkbox" />
+            <label for="modal-toggle" class="rsvp-btn" title="سجّل الآن">سجّل حضورك</label>
+            <button class="share-btn" onclick="navigator.clipboard?.writeText(location.href).then(()=>alert('رابط الصفحة نُسخ'))">مشاركة</button>
+          </div>
+
+          <div class="host">
+            <div>الجهة المنظمة: <strong>قسم الكيمياء - جامعة حائل</strong></div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- modal (checkbox hack) -->
+  <div>
+    <!-- modal is a sibling of the checkbox -->
+    <div class="modal" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <h3 id="modal-title">نموذج التسجيل</h3>
+          <label for="modal-toggle" class="close-btn" title="إغلاق">إغلاق ✕</label>
+        </div>
+
+        <!-- Note: this form is non-functional (HTML only). Add backend or JS if you want إرسال فعلي -->
+        <form onsubmit="event.preventDefault(); this.reset(); document.getElementById('modal-toggle').checked=false; alert('تم تسجيلك بنجاح (اختباري)')">
+          <div class="form-row">
+            <input type="text" name="name" placeholder="الاسم الكامل" required />
+            <input type="tel" name="phone" placeholder="الجوال" required />
+          </div>
+
+          <div class="form-row">
+            <input type="email" name="email" placeholder="البريد الإلكتروني" />
+          </div>
+
+          <div class="form-row">
+            <textarea name="notes" placeholder="ملاحظة (اختياري)"></textarea>
+          </div>
+
+          <button class="submit" type="submit">تأكيد التسجيل</button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
